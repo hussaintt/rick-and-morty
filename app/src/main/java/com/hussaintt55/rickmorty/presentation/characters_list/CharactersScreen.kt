@@ -1,5 +1,6 @@
 package com.hussaintt55.rickmorty.presentation.characters_list
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -21,7 +22,7 @@ import androidx.navigation.compose.rememberNavController
 import com.hussaintt55.rickmorty.ui.theme.RickMortyTheme
 
 @Composable
-fun CharactersScreen(navController: NavController,charactersViewModel: CharactersViewModel= hiltViewModel()){
+fun CharactersScreen(navController: NavController, charactersViewModel: CharactersViewModel = hiltViewModel()) {
     val characters by charactersViewModel.characters.collectAsState(initial = emptyList())
 
     Column() {
@@ -35,8 +36,12 @@ fun CharactersScreen(navController: NavController,charactersViewModel: Character
             items(items = characters, key = { it.id }) { character ->
                 ListItem(
                     headlineContent = { Text(character.name) },
-                    leadingContent = {Text(character.gender)}
+                    leadingContent = { Text(character.gender) },
+                    modifier = Modifier.clickable {
+                        navController.navigate("characters_details/${character.id}")
+                    }
                 )
+                Divider()
             }
         }
     }

@@ -10,19 +10,20 @@ import com.hussaintt55.rickmorty.presentation.character_details.CharacterDetails
 import com.hussaintt55.rickmorty.presentation.characters_list.CharactersScreen
 
 @Composable
-fun NavigationScreen(modifier: Modifier){
+fun NavigationScreen(modifier: Modifier) {
     val navController = rememberNavController()
 
-    NavHost(navController = navController, startDestination = "characters_list"){
-        composable ("characters_list"){
+    NavHost(navController = navController, startDestination = "characters_list") {
+        composable("characters_list") {
             Column(modifier = modifier) {
                 CharactersScreen(navController)
             }
         }
 
-        composable("characters_details") {
+        composable("characters_details/{characterId}") { backStackEntry ->
+            val characterId = backStackEntry.arguments?.getString("characterId")?.toIntOrNull() ?: 0
             Column(modifier = modifier) {
-            CharacterDetailsScreen(navController)
+                CharacterDetailsScreen(navController, characterId)
             }
         }
     }
