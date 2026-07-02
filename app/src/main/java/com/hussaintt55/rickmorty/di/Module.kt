@@ -8,18 +8,16 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import retrofit2.create
 import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
-object Module {
+object NetworkModule {
 
     @Provides
     @Singleton
     fun provideApiService(): ApiService =
         RetrofitClient.createRetrofit().create(ApiService::class.java)
-
 
     @Provides
     @Singleton

@@ -5,7 +5,7 @@ import com.hussaintt55.rickmorty.domain.repository.MainRepo
 import javax.inject.Inject
 
 class GetLocationUseCase @Inject constructor(private val repository: MainRepo) {
-    suspend operator fun invoke(): Location {
-        return repository.getLocation()
+    suspend operator fun invoke(locationId: Int): Location {
+        return repository.getLocationById(locationId)
     }
 }
