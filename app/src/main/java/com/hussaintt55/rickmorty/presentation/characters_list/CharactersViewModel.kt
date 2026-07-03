@@ -4,9 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hussaintt55.rickmorty.domain.model.Character
 import com.hussaintt55.rickmorty.domain.use_case.GetCharactersUseCase
+import com.hussaintt55.rickmorty.presentation.characters_list.state.CharactersIntent
+import com.hussaintt55.rickmorty.presentation.characters_list.state.CharactersUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -15,31 +18,32 @@ class CharactersViewModel @Inject constructor(
     private val getCharactersUseCase: GetCharactersUseCase
 ) : ViewModel() {
 
-    private val _characters = MutableStateFlow<List<Character>>(emptyList())
-    val characters: StateFlow<List<Character>> = _characters
 
-    private val _isLoading = MutableStateFlow(false)
-    val isLoading: StateFlow<Boolean> = _isLoading
+    private val _state = MutableStateFlow<CharactersUiState>(CharactersUiState.Loading)
+    val state: StateFlow<CharactersUiState> = _state.asStateFlow()
 
-    private val _error = MutableStateFlow<String?>(null)
-    val error: StateFlow<String?> = _error
+
 
     init {
-        fetchCharacters()
+        onIntent(CharactersIntent.Load)
     }
 
-    fun fetchCharacters() {
+    private fun fetchCharacters() {
         viewModelScope.launch {
-            _isLoading.value = true
+            _state.value = CharactersUiState.Loading
             try {
-                val chars = getCharactersUseCase()
-                _characters.value = chars
+                val characters = getCharactersUseCase()
+                _state.value = CharactersUiState.Success(characters)
             } catch (e: Exception) {
-                _error.value = e.message
-                println("Error fetching characters: ${e.message}")
-            } finally {
-                _isLoading.value = false
+                _state.value = CharactersUiState.Error(e.message ?: "Something went wrong")
             }
+        }
+    }
+
+    fun onIntent(intent: CharactersIntent) {
+        when (intent) {
+            CharactersIntent.Load,
+            CharactersIntent.Retry -> fetchCharacters()
         }
     }
 }
