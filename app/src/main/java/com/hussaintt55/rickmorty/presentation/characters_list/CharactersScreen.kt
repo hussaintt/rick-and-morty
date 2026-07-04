@@ -15,14 +15,19 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
-
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -39,6 +44,7 @@ import com.hussaintt55.rickmorty.presentation.components.CharactersBottomBar
 import com.hussaintt55.rickmorty.presentation.components.StatusFilterChip
 import com.hussaintt55.rickmorty.ui.theme.AppColors
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CharactersScreen(
     navController: NavController,
@@ -47,6 +53,13 @@ fun CharactersScreen(
     val characters = charactersViewModel.charactersPagingFlow.collectAsLazyPagingItems()
     val refresh = characters.loadState.refresh
     val selectedFilter by charactersViewModel.selectedFilter.collectAsState()
+    var isManualRefresh by remember { mutableStateOf(false) }
+
+    LaunchedEffect(refresh) {
+        if (refresh !is LoadState.Loading) {
+            isManualRefresh = false
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -66,13 +79,18 @@ fun CharactersScreen(
             onSelected = { charactersViewModel.setFilter(it) }
         )
 
-        Box(
+        PullToRefreshBox(
+            isRefreshing = false,
+            onRefresh = {
+                isManualRefresh = true
+                characters.refresh()
+            },
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
         ) {
             when {
-                refresh is LoadState.Loading && characters.itemCount == 0 -> {
+                refresh is LoadState.Loading && (characters.itemCount == 0 || isManualRefresh) -> {
                     CircularProgressIndicator(
                         color = AppColors.Primary,
                         modifier = Modifier.align(Alignment.Center)
@@ -101,6 +119,15 @@ fun CharactersScreen(
                             Text("Retry")
                         }
                     }
+                }
+
+                refresh is LoadState.NotLoading && characters.itemCount == 0 -> {
+                    Text(
+                        text = "No characters found",
+                        color = AppColors.TextSecondary,
+                        fontSize = 16.sp,
+                        modifier = Modifier.align(Alignment.Center)
+                    )
                 }
 
                 else -> {
