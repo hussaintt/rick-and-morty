@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import com.hussaintt55.rickmorty.domain.use_case.GetCharactersUseCase
 import com.hussaintt55.rickmorty.domain.use_case.GetLocationUseCase
 import com.hussaintt55.rickmorty.presentation.NavigationScreen
+import com.hussaintt55.rickmorty.ui.theme.AppColors
 import com.hussaintt55.rickmorty.ui.theme.RickMortyTheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -32,7 +33,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             RickMortyTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                Scaffold(
+                    modifier = Modifier.fillMaxSize(),
+                    containerColor = AppColors.Background
+                ) { innerPadding ->
                     NavigationScreen(Modifier.padding(innerPadding))
                 }
             }
