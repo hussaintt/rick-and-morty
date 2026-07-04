@@ -8,6 +8,7 @@ import androidx.room.withTransaction
 import com.hussaintt55.rickmorty.data.local.CharacterEntity
 import com.hussaintt55.rickmorty.data.local.RickMortyDatabase
 import com.hussaintt55.rickmorty.data.mapper.toEntity
+import kotlinx.serialization.SerializationException
 import retrofit2.HttpException
 import java.io.IOException
 
@@ -53,6 +54,10 @@ class CharacterRemoteMediator(
         } catch (e: IOException) {
             MediatorResult.Error(e)
         } catch (e: HttpException) {
+            MediatorResult.Error(e)
+        } catch (e: SerializationException) {
+            MediatorResult.Error(e)
+        } catch (e: Exception) {
             MediatorResult.Error(e)
         }
     }

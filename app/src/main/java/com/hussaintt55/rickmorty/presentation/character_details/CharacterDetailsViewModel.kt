@@ -2,6 +2,7 @@ package com.hussaintt55.rickmorty.presentation.character_details
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.hussaintt55.rickmorty.core.network.Resource
 import com.hussaintt55.rickmorty.domain.use_case.GetCharacterByIdUseCase
 import com.hussaintt55.rickmorty.domain.use_case.GetLocationUseCase
 import com.hussaintt55.rickmorty.presentation.character_details.state.CharacterDetailsIntent
@@ -32,19 +33,28 @@ class CharacterDetailsViewModel @Inject constructor(
     private fun fetchDetails(characterId: Int) {
         viewModelScope.launch {
             _state.value = CharacterDetailsUiState.Loading
-            try {
-                val character = getCharacterByIdUseCase(characterId)
-                _state.value = CharacterDetailsUiState.Success(character)
 
-                val locationId = character.current_location.id
-                if (locationId > 0) {
-                    val location = getLocationUseCase(locationId)
-                    _state.value = CharacterDetailsUiState.Success(
-                        character.copy(current_location = location)
-                    )
+            when (val result = getCharacterByIdUseCase(characterId)) {
+                is Resource.Success -> {
+                    var character = result.data
+                    _state.value = CharacterDetailsUiState.Success(character)
+
+                    val locationId = character.current_location.id
+                    if (locationId > 0) {
+                        when (val locationResult = getLocationUseCase(locationId)) {
+                            is Resource.Success -> {
+                                character = character.copy(current_location = locationResult.data)
+                                _state.value = CharacterDetailsUiState.Success(character)
+                            }
+                            is Resource.Error -> {}
+                            is Resource.Loading -> {}
+                        }
+                    }
                 }
-            } catch (e: Exception) {
-                _state.value = CharacterDetailsUiState.Error(e.message ?: "Failed to load details")
+                is Resource.Error -> {
+                    _state.value = CharacterDetailsUiState.Error(result.message)
+                }
+                is Resource.Loading -> {}
             }
         }
     }
