@@ -8,35 +8,19 @@ import com.hussaintt55.rickmorty.domain.repository.MainRepo
 
 class MainRepoImpl(private val api: ApiService) : MainRepo {
 
+    private var cachedCharacters: List<Character> = emptyList()
+
     override suspend fun getCharacters(): List<Character> {
-        return try {
-            val response = api.getCharacters()
-            val characters = response.results.toDomain()
-            characters
-        } catch (e: Exception) {
-            e.printStackTrace()
-            throw e
-        }
+        val characters = api.getCharacters().results.toDomain()
+        cachedCharacters = characters
+        return characters
+    }
+
+    override suspend fun getCharacterById(id: Int): Character {
+        return cachedCharacters.find { it.id == id } ?: api.getCharacterById(id).toDomain()
     }
 
     override suspend fun getLocationById(id: Int): Location {
-        return try {
-            val locationDetail = api.getLocationById(id)
-            val location = locationDetail.toDomain()
-            locationDetail.residents.take(5).forEach { residentUrl ->
-                val residentId = residentUrl.split("/").last()
-                println("   └─ Character ID: $residentId")
-            }
-            if (locationDetail.residents.size > 5) {
-                println("   └─ ... and ${locationDetail.residents.size - 5} more residents")
-            }
-
-            location
-        } catch (e: Exception) {
-            println("Error Type: ${e::class.simpleName}")
-            println("Error Message: ${e.message}")
-            e.printStackTrace()
-            throw e
-        }
+        return api.getLocationById(id).toDomain()
     }
 }
