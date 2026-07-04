@@ -1,5 +1,6 @@
 package com.hussaintt55.rickmorty.data.mapper
 
+import com.hussaintt55.rickmorty.data.local.CharacterEntity
 import com.hussaintt55.rickmorty.data.remote.dto.Location
 import com.hussaintt55.rickmorty.data.remote.dto.LocationsResponse
 import com.hussaintt55.rickmorty.data.remote.dto.Origin
@@ -37,3 +38,27 @@ fun LocationsResponse.toDomain(): DomainLocation = DomainLocation(
 )
 
 fun List<Result>.toDomain(): List<Character> = map { it.toDomain() }
+
+fun Result.toEntity(): CharacterEntity = CharacterEntity(
+    id = id,
+    name = name,
+    status = status,
+    species = species,
+    gender = gender,
+    image = image,
+    originId = origin.url.split("/").lastOrNull()?.toIntOrNull() ?: 0,
+    originName = origin.name,
+    locationId = location.url.split("/").lastOrNull()?.toIntOrNull() ?: 0,
+    locationName = location.name
+)
+
+fun CharacterEntity.toDomain(): Character = Character(
+    id = id,
+    name = name,
+    status = status,
+    species = species,
+    gender = gender,
+    image = image,
+    origin = DomainLocation(id = originId, name = originName, type = ""),
+    current_location = DomainLocation(id = locationId, name = locationName, type = "")
+)

@@ -2,48 +2,24 @@ package com.hussaintt55.rickmorty.presentation.characters_list
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.hussaintt55.rickmorty.domain.model.Character
-import com.hussaintt55.rickmorty.domain.use_case.GetCharactersUseCase
-import com.hussaintt55.rickmorty.presentation.characters_list.state.CharactersIntent
-import com.hussaintt55.rickmorty.presentation.characters_list.state.CharactersUiState
+import androidx.paging.Pager
+import androidx.paging.cachedIn
+import androidx.paging.map
+import com.hussaintt55.rickmorty.data.local.CharacterEntity
+import com.hussaintt55.rickmorty.data.mapper.toDomain
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 @HiltViewModel
 class CharactersViewModel @Inject constructor(
-    private val getCharactersUseCase: GetCharactersUseCase
+    pager: Pager<Int, CharacterEntity>
 ) : ViewModel() {
 
-
-    private val _state = MutableStateFlow<CharactersUiState>(CharactersUiState.Loading)
-    val state: StateFlow<CharactersUiState> = _state.asStateFlow()
-
-
-
-    init {
-        onIntent(CharactersIntent.Load)
-    }
-
-    private fun fetchCharacters() {
-        viewModelScope.launch {
-            _state.value = CharactersUiState.Loading
-            try {
-                val characters = getCharactersUseCase()
-                _state.value = CharactersUiState.Success(characters)
-            } catch (e: Exception) {
-                _state.value = CharactersUiState.Error(e.message ?: "Something went wrong")
-            }
+    val charactersPagingFlow = pager
+        .flow
+        .map { pagingData ->
+            pagingData.map { it.toDomain() }
         }
-    }
-
-    fun onIntent(intent: CharactersIntent) {
-        when (intent) {
-            CharactersIntent.Load,
-            CharactersIntent.Retry -> fetchCharacters()
-        }
-    }
+        .cachedIn(viewModelScope)
 }
