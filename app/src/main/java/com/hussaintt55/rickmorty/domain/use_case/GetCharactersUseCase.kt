@@ -1,12 +1,13 @@
 package com.hussaintt55.rickmorty.domain.use_case
 
-import com.hussaintt55.rickmorty.core.network.Resource
+import androidx.paging.PagingData
 import com.hussaintt55.rickmorty.domain.model.Character
 import com.hussaintt55.rickmorty.domain.repository.MainRepo
+import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 class GetCharactersUseCase @Inject constructor(private val repository: MainRepo) {
-    suspend operator fun invoke(): Resource<List<Character>> {
+    operator fun invoke(): Flow<PagingData<Character>> {
         return repository.getCharacters()
     }
 }

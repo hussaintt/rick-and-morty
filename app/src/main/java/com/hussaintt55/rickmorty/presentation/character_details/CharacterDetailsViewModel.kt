@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hussaintt55.rickmorty.core.network.Resource
 import com.hussaintt55.rickmorty.domain.use_case.GetCharacterByIdUseCase
+import com.hussaintt55.rickmorty.domain.use_case.GetEpisodesUseCase
 import com.hussaintt55.rickmorty.domain.use_case.GetLocationUseCase
 import com.hussaintt55.rickmorty.presentation.character_details.state.CharacterDetailsIntent
 import com.hussaintt55.rickmorty.presentation.character_details.state.CharacterDetailsUiState
@@ -17,7 +18,8 @@ import javax.inject.Inject
 @HiltViewModel
 class CharacterDetailsViewModel @Inject constructor(
     private val getCharacterByIdUseCase: GetCharacterByIdUseCase,
-    private val getLocationUseCase: GetLocationUseCase
+    private val getLocationUseCase: GetLocationUseCase,
+    private val getEpisodesUseCase: GetEpisodesUseCase
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<CharacterDetailsUiState>(CharacterDetailsUiState.Loading)
@@ -37,16 +39,31 @@ class CharacterDetailsViewModel @Inject constructor(
             when (val result = getCharacterByIdUseCase(characterId)) {
                 is Resource.Success -> {
                     var character = result.data
-                    _state.value = CharacterDetailsUiState.Success(character)
+                    _state.value = CharacterDetailsUiState.Success(
+                        characterDetails = character,
+                        isEpisodesLoading = character.episodeIds.isNotEmpty()
+                    )
 
                     val locationId = character.current_location.id
                     if (locationId > 0) {
                         when (val locationResult = getLocationUseCase(locationId)) {
                             is Resource.Success -> {
                                 character = character.copy(current_location = locationResult.data)
-                                _state.value = CharacterDetailsUiState.Success(character)
+                                updateSuccess { it.copy(characterDetails = character) }
                             }
                             is Resource.Error -> {}
+                            is Resource.Loading -> {}
+                        }
+                    }
+
+                    if (character.episodeIds.isNotEmpty()) {
+                        when (val episodesResult = getEpisodesUseCase(character.episodeIds)) {
+                            is Resource.Success -> updateSuccess {
+                                it.copy(episodes = episodesResult.data, isEpisodesLoading = false)
+                            }
+                            is Resource.Error -> updateSuccess {
+                                it.copy(isEpisodesLoading = false, episodesError = episodesResult.message)
+                            }
                             is Resource.Loading -> {}
                         }
                     }
@@ -56,6 +73,15 @@ class CharacterDetailsViewModel @Inject constructor(
                 }
                 is Resource.Loading -> {}
             }
+        }
+    }
+
+    private fun updateSuccess(
+        transform: (CharacterDetailsUiState.Success) -> CharacterDetailsUiState.Success
+    ) {
+        val current = _state.value
+        if (current is CharacterDetailsUiState.Success) {
+            _state.value = transform(current)
         }
     }
 }

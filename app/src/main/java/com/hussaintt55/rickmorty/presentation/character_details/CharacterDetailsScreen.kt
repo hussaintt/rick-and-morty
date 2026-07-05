@@ -41,9 +41,11 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.hussaintt55.rickmorty.domain.model.Character
+import com.hussaintt55.rickmorty.domain.model.Episode
 import com.hussaintt55.rickmorty.presentation.character_details.state.CharacterDetailsIntent
 import com.hussaintt55.rickmorty.presentation.character_details.state.CharacterDetailsUiState
 import com.hussaintt55.rickmorty.presentation.components.CharacterImage
+import com.hussaintt55.rickmorty.presentation.components.EpisodeItem
 import com.hussaintt55.rickmorty.presentation.components.InfoItem
 import com.hussaintt55.rickmorty.presentation.components.StatusBadge
 import com.hussaintt55.rickmorty.presentation.components.statusColor
@@ -99,7 +101,7 @@ fun CharacterDetailsScreen(
             }
 
             is CharacterDetailsUiState.Success -> {
-                CharacterDetailsContent(currentState.characterDetails)
+                CharacterDetailsContent(currentState)
             }
         }
 
@@ -119,7 +121,8 @@ fun CharacterDetailsScreen(
 }
 
 @Composable
-private fun CharacterDetailsContent(character: Character) {
+private fun CharacterDetailsContent(state: CharacterDetailsUiState.Success) {
+    val character = state.characterDetails
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -157,6 +160,61 @@ private fun CharacterDetailsContent(character: Character) {
             Spacer(Modifier.height(20.dp))
 
             InfoGrid(character)
+
+            Spacer(Modifier.height(24.dp))
+
+            EpisodesSection(
+                episodes = state.episodes,
+                isLoading = state.isEpisodesLoading,
+                error = state.episodesError
+            )
+
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+@Composable
+private fun EpisodesSection(
+    episodes: List<Episode>,
+    isLoading: Boolean,
+    error: String?
+) {
+    Text(
+        text = "Episodes",
+        color = AppColors.TextPrimary,
+        fontSize = 20.sp,
+        fontWeight = FontWeight.Bold
+    )
+
+    Spacer(Modifier.height(12.dp))
+
+    when {
+        isLoading -> {
+            Box(modifier = Modifier.fillMaxWidth()) {
+                CircularProgressIndicator(
+                    color = AppColors.Primary,
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .size(28.dp)
+                )
+            }
+        }
+
+        error != null -> {
+            Text(
+                text = "Couldn't load episodes",
+                color = AppColors.TextSecondary,
+                fontSize = 14.sp
+            )
+        }
+
+        else -> {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                episodes.forEach { episode ->
+                    EpisodeItem(episode = episode)
+                }
+            }
         }
     }
 }

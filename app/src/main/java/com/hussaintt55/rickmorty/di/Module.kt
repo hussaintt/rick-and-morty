@@ -57,6 +57,8 @@ object Module {
 
     @Provides
     @Singleton
-    fun provideRepository(api: ApiService): MainRepo =
-        MainRepoImpl(api)
+    fun provideRepository(
+        api: ApiService,
+        characterPager: Pager<Int, CharacterEntity>
+    ): MainRepo = MainRepoImpl(api, characterPager)
 }
