@@ -2,6 +2,8 @@
 
 An Android app for browsing characters from the [Rick and Morty API](https://rickandmortyapi.com/documentation), with a paginated character list, offline cache, and a character details screen including the episodes each character appears in.
 
+📦 **[Download the APK](https://github.com/hussaintt/rick-and-morty/releases/latest/download/rick-and-morty.apk)** (debug build, ready to install)
+
 ## Screenshots
 
 | Characters List | Character Details + Episodes | Status Filter |
